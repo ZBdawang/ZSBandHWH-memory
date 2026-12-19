@@ -268,9 +268,19 @@ main{max-width:1080px;margin:0 auto;padding:0 18px;position:relative;z-index:2}
 }
 .note-card .quote{
   font-family:var(--serif);font-size:15px;line-height:1.95;color:#4a3b24;
-  display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;
   position:relative;z-index:1;
 }
+/* 长文字：整张铺开，当成一封信 */
+.note-card.long{grid-column:1 / -1}
+.note-card.long .frame{
+  padding:clamp(26px,4.4vw,46px) clamp(22px,4vw,52px);
+  min-height:auto;
+}
+.note-card.long .quote{
+  font-size:clamp(15px,2.05vw,17.5px);line-height:2.15;color:#43331f;
+  max-width:44em;
+}
+.note-card.long .frame::after{display:none}
 .note-card .frame::before{
   content:"“";position:absolute;top:2px;left:6px;font-family:var(--serif);
   font-size:46px;color:rgba(150,116,60,.2);line-height:1;
@@ -596,7 +606,8 @@ footer{
       inner = '<div class="frame"><div class="tape-body"><span class="reel"></span><span class="reel"></span></div>' +
         '<span class="badge">' + (it.duration ? esc(it.duration) : "声音") + "</span></div>";
     } else if (type === "text") {
-      cls += " note-card";
+      var plain = String(it.text || "").replace(/\s/g, "");
+      cls += " note-card" + (plain.length > 60 ? " long" : "");
       inner = '<div class="frame"><p class="quote">' + esc(it.text || "").replace(/\n/g, "<br>") + "</p></div>";
     } else if (type === "file") {
       cls += " file-card";
