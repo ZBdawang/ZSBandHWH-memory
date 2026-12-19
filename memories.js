@@ -27,8 +27,8 @@ window.MEMORY_BOOK = {
     titleHighlight: "记忆",
     kicker: "OUR LITTLE ARCHIVE",
     subtitle: "致 黄文慧 —— 圣博心里最珍贵的一切，都在这。",
-    // ★ 填上你们在一起的第一天，封面会自动显示「一起走过 N 天」，例如 "2024-05-20"
-    startDate: "",
+    // ★ 在一起的第一天，封面会自动显示「一起走过 N 天」
+    startDate: "2026-07-31",
     counterLabel: "我们已经一起走过",
     updated: ""            // 留空自动读最新一条的日期
   },
