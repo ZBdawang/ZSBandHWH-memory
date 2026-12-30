@@ -40,6 +40,12 @@ window.MEMORY_BOOK = {
   /* ---------- 章节 ---------- */
   chapters: [
     {
+      id: "first",
+      title: "故事最初的起点",
+      place: "南昌 · 八一广场",
+      note: "故事最初的起点，是与你灵动闪亮的眼眸相对视，在那一刻，整个宇宙正流动着，在你的眼睛和我之间。"
+    },
+    {
       id: "sand",
       title: "写在沙上的名字",
       place: "海边",
@@ -59,6 +65,15 @@ window.MEMORY_BOOK = {
 
   /* ---------- 一条一条的记忆 ---------- */
   items: [
+
+    {
+      type: "photo",
+      title: "相遇",
+      chapter: "first",
+      src: "where-it-began.jpg",
+      tags: ["最初"],
+      note: "南昌 · 八一广场。故事从这里开始。"
+    },
 
     {
       type: "photo",
