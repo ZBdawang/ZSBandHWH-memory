@@ -118,6 +118,34 @@ a{color:var(--accent);text-decoration:none}
 .scroll-hint i{display:block;width:1px;height:26px;background:linear-gradient(var(--ink-faint),transparent)}
 @keyframes bob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,6px)}}
 
+/* ============ 进入按钮 & 背景音乐 ============ */
+.enter-btn{
+  margin:34px auto 0;display:block;padding:12px 28px;border-radius:999px;
+  border:1px solid rgba(184,88,63,.42);color:var(--accent);
+  background:rgba(255,253,247,.72);letter-spacing:.2em;font-size:12.5px;
+  box-shadow:0 6px 18px rgba(120,92,60,.12);
+  transition:opacity .5s ease,transform .5s ease,background .3s ease,color .3s ease;
+}
+.enter-btn:hover{background:var(--accent);color:#fff8f0;border-color:var(--accent)}
+.enter-btn.playing{opacity:0;transform:translateY(-8px);pointer-events:none}
+.enter-btn[hidden]{display:none}
+
+.bgm-btn{
+  position:fixed;left:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:50;
+  width:42px;height:42px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(255,253,247,.9);border:1px solid var(--line);color:var(--accent);
+  box-shadow:0 6px 18px rgba(90,68,44,.18);font-size:15px;line-height:1;
+  transition:.3s ease;
+}
+.bgm-btn.spin i{display:inline-block;animation:bgmspin 5s linear infinite}
+@keyframes bgmspin{to{transform:rotate(360deg)}}
+.bgm-btn.muted{color:var(--ink-faint)}
+.bgm-btn.muted::after{
+  content:"";position:absolute;width:24px;height:1px;
+  background:currentColor;transform:rotate(-45deg);
+}
+.bgm-btn[hidden]{display:none}
+
 /* ============ 筛选 ============ */
 .filters{
   position:sticky;top:0;z-index:40;
@@ -427,6 +455,7 @@ footer{
 </head>
 <body>
 <div class="grain" aria-hidden="true"></div>
+<audio id="bgm" loop preload="auto" playsinline></audio>
 
 <!-- ===== 封面 ===== -->
 <header class="cover">
@@ -441,6 +470,7 @@ footer{
       <b id="daysNum">0</b><span>天</span>
       <small id="counterLabel">我们已经一起走过</small>
     </div>
+    <button class="enter-btn" id="enterBtn" hidden>轻触，推开门</button>
   </div>
   <div class="scroll-hint"><span>SCROLL</span><i></i></div>
 </header>
@@ -459,6 +489,7 @@ footer{
 </footer>
 
 <button class="totop" id="totop" aria-label="回到顶部">↑</button>
+<button class="bgm-btn" id="bgmBtn" hidden aria-label="背景音乐"><i>♪</i></button>
 
 <!-- ===== 灯箱 ===== -->
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-hidden="true">
@@ -797,6 +828,82 @@ footer{
     if (e.key === "ArrowLeft") step(-1);
     if (e.key === "ArrowRight") step(1);
   });
+
+  /* ---------- 背景音乐 ---------- */
+  (function () {
+    var bgm = document.getElementById("bgm");
+    var enterBtn = document.getElementById("enterBtn");
+    var bgmBtn = document.getElementById("bgmBtn");
+
+    if (!SITE.bgm) { bgm.remove(); return; }
+
+    bgm.src = SITE.bgm;
+    bgm.volume = 0;
+    var targetVol = typeof SITE.bgmVolume === "number" ? SITE.bgmVolume : 0.55;
+    var faded = false;
+
+    function fadeIn() {
+      if (faded) return;
+      faded = true;
+      var v = 0;
+      var t = setInterval(function () {
+        v += targetVol / 40;
+        if (v >= targetVol) { v = targetVol; clearInterval(t); }
+        try { bgm.volume = v; } catch (e) {}
+      }, 40);
+    }
+
+    function markOn() {
+      enterBtn.classList.add("playing");
+      bgmBtn.classList.remove("muted");
+      bgmBtn.classList.add("spin");
+    }
+
+    function play() {
+      var p = bgm.play();
+      if (p && p.then) {
+        p.then(function () { fadeIn(); markOn(); }).catch(function () {});
+      } else {
+        fadeIn();
+        markOn();
+      }
+    }
+
+    bgm.addEventListener("error", function () {
+      bgmBtn.hidden = true;
+      enterBtn.hidden = true;
+    });
+
+    enterBtn.hidden = false;
+    bgmBtn.hidden = false;
+    bgmBtn.classList.add("muted");
+
+    enterBtn.addEventListener("click", play);
+    /* 兜底：她在页面上随便点一下 / 划一下也会开始放 */
+    document.addEventListener("pointerdown", function () { play(); }, { once: true });
+
+    bgmBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (bgm.paused) {
+        play();
+      } else {
+        bgm.pause();
+        bgmBtn.classList.add("muted");
+        bgmBtn.classList.remove("spin");
+      }
+    });
+
+    /* 点开卡片里的那首歌时，背景音乐自动让路，不打架 */
+    document.addEventListener("play", function (e) {
+      if (e.target && e.target.tagName === "AUDIO" && e.target !== bgm) {
+        if (!bgm.paused) {
+          bgm.pause();
+          bgmBtn.classList.add("muted");
+          bgmBtn.classList.remove("spin");
+        }
+      }
+    }, true);
+  })();
 
   /* ---------- 回到顶部 ---------- */
   var totop = document.getElementById("totop");
