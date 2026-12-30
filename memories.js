@@ -76,6 +76,15 @@ window.MEMORY_BOOK = {
     },
 
     {
+      type: "photo",
+      title: "国旗下的天空",
+      chapter: "first",
+      src: "under-the-flag.jpg",
+      tags: ["国旗下"],
+      note: "云很白，旗在风里飘。"
+    },
+
+    {
       type: "text",
       title: "国旗下的相遇",
       chapter: "first",
