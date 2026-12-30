@@ -76,6 +76,14 @@ window.MEMORY_BOOK = {
     },
 
     {
+      type: "text",
+      title: "国旗下的相遇",
+      chapter: "first",
+      tags: ["写在相遇之后"],
+      text: "我们生长在国旗下，我们相遇在国旗下，我们的故事就此铺展开来。"
+    },
+
+    {
       type: "photo",
       title: "沙滩上，我们的名字",
       chapter: "sand",
